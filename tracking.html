@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tracking Delivery Order - Universitas Terbuka</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body class="bg-gray-100">
+    <div id="app" v-cloak>
+      <!-- Navigation -->
+      <nav class="bg-blue-600 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-3">
+          <div class="flex justify-between items-center">
+            <!-- Logo/Title - Responsive -->
+            <img
+              src="images/Logo-Universitas-Terbuka.png"
+              alt="Logo UT"
+              class="h-10 w-10 object-contain rounded-full bg-white p-1 shadow-md"
+            />
+            <div>
+              <a href="index.html" class="text-lg font-semibold"
+                >UT • Bahan Ajar</a
+              >
+            </div>
+
+            <!-- Desktop Menu - Hidden on Mobile -->
+            <div
+              class="hidden md:flex md:items-center md:space-x-2 lg:space-x-4"
+            >
+              <a
+                href="index.html"
+                class="bg-blue-500 hover:bg-blue-700 px-3 lg:px-4 py-2 rounded transition whitespace-nowrap text-sm lg:text-base"
+              >
+                Home
+              </a>
+              <a
+                href="stok.html"
+                class="bg-blue-500 hover:bg-blue-700 px-3 lg:px-4 py-2 rounded transition whitespace-nowrap text-sm lg:text-base"
+              >
+                Stok Bahan Ajar
+              </a>
+              <a
+                href="tracking.html"
+                class="bg-blue-800 px-3 lg:px-4 py-2 rounded transition whitespace-nowrap text-sm lg:text-base"
+              >
+                Tracking DO
+              </a>
+            </div>
+
+            <!-- Hamburger Button - Only Visible on Mobile -->
+            <button
+              @click="menuOpen = !menuOpen"
+              :class="{'hamburger-active': menuOpen}"
+              class="md:hidden flex flex-col justify-center items-center w-10 h-10 space-y-1.5 flex-shrink-0"
+            >
+              <span
+                class="hamburger-line line1 block w-6 h-0.5 bg-white rounded"
+              ></span>
+              <span
+                class="hamburger-line line2 block w-6 h-0.5 bg-white rounded"
+              ></span>
+              <span
+                class="hamburger-line line3 block w-6 h-0.5 bg-white rounded"
+              ></span>
+            </button>
+          </div>
+
+          <!-- Mobile Menu - Only Visible on Mobile when Open -->
+          <div :class="{'active': menuOpen}" class="mobile-menu md:hidden">
+            <div class="flex flex-col space-y-2 pt-4">
+              <a
+                href="index.html"
+                class="w-full px-4 py-3 rounded transition text-left bg-blue-500 hover:bg-blue-700"
+              >
+                <img
+                  src="images/home-button.png"
+                  class="w-5 h-5 inline-block mr-2"
+                />
+                Home
+              </a>
+              <a
+                href="stok.html"
+                class="w-full px-4 py-3 rounded transition text-left bg-blue-500 hover:bg-blue-700"
+              >
+                <img src="images/book.png" class="w-5 h-5 inline-block mr-2" />
+                Stok Bahan Ajar
+              </a>
+              <a
+                href="tracking.html"
+                class="w-full px-4 py-3 rounded transition text-left bg-blue-800"
+              >
+                <img
+                  src="images/tracking.png"
+                  class="w-5 h-5 inline-block mr-2"
+                />
+                Tracking DO
+              </a>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Tracking DO Page -->
+      <div class="container mx-auto px-4 py-8 page-transition">
+        <div class="bg-white rounded-lg shadow-lg p-6 slide-up">
+          <h2
+            class="text-2xl font-bold text-gray-800 mb-6 flex items-center gap-3"
+          >
+            <img
+              src="images/tracking.png"
+              class="w-7 h-7 object-contain"
+              alt="Box Icon"
+            />
+            Stok Bahan Ajar
+          </h2>
+
+          <!-- Search and Filter Section -->
+          <div class="bg-gray-50 p-4 rounded-lg mb-6">
+            <div class="flex flex-col md:flex-row gap-4 items-end">
+              <div class="flex-1">
+                <label class="block text-sm font-medium text-gray-700 mb-2">
+                  🔍 Cari Berdasarkan Nomor DO
+                </label>
+                <input
+                  v-model="searchDO"
+                  type="text"
+                  placeholder="Ketik nomor DO... (contoh: DO2025-0001)"
+                  class="w-full border border-gray-300 rounded-lg px-4 py-2 search-input focus:outline-none focus:border-blue-500 transition"
+                />
+              </div>
+              <button
+                @click="showAddDOForm = true"
+                class="bg-green-500 hover:bg-green-600 text-white px-6 py-2 rounded-lg transition btn-ripple shadow-md hover:shadow-lg"
+              >
+                + Tambah DO Baru
+              </button>
+            </div>
+            <div v-if="searchDO" class="mt-3 text-sm text-gray-600">
+              Menampilkan {{ filteredDeliveryOrders.length }} dari {{
+              tracking.length }} delivery order
+            </div>
+          </div>
+
+          <!-- Add DO Form Modal -->
+          <div
+            v-if="showAddDOForm"
+            class="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50"
+          >
+            <div
+              class="bg-white rounded-lg p-6 max-w-2xl w-full mx-4 max-h-screen overflow-y-auto"
+            >
+              <h3 class="text-xl font-bold mb-4">Tambah Delivery Order Baru</h3>
+              <form @submit.prevent="addDeliveryOrder">
+                <div class="space-y-4">
+                  <div>
+                    <label class="block text-sm font-medium mb-1"
+                      >Nomor DO</label
+                    >
+                    <input
+                      :value="generateDONumber()"
+                      readonly
+                      class="w-full border border-gray-300 rounded px-3 py-2 bg-gray-100"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium mb-1">NIM *</label>
+                    <input
+                      v-model="newDO.nim"
+                      required
+                      pattern="[0-9]+"
+                      placeholder="Contoh: 123456789"
+                      class="w-full border border-gray-300 rounded px-3 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium mb-1">Nama *</label>
+                    <input
+                      v-model="newDO.nama"
+                      required
+                      class="w-full border border-gray-300 rounded px-3 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium mb-1"
+                      >Ekspedisi *</label
+                    >
+                    <select
+                      v-model="newDO.ekspedisi"
+                      required
+                      class="w-full border border-gray-300 rounded px-3 py-2"
+                    >
+                      <option value="">Pilih Ekspedisi</option>
+                      <option value="JNE Regular">JNE Regular</option>
+                      <option value="JNE Express">JNE Express</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium mb-1"
+                      >Paket Bahan Ajar *</label
+                    >
+                    <select
+                      v-model="newDO.paketKode"
+                      @change="onPaketChange"
+                      required
+                      class="w-full border border-gray-300 rounded px-3 py-2"
+                    >
+                      <option value="">Pilih Paket</option>
+                      <option
+                        v-for="paket in paket"
+                        :key="paket.kode"
+                        :value="paket.kode"
+                      >
+                        {{ paket.kode }} - {{ paket.nama }}
+                      </option>
+                    </select>
+                  </div>
+
+                  <!-- Detail Paket -->
+                  <div
+                    v-if="selectedPaket"
+                    class="bg-blue-50 p-4 rounded border border-blue-200"
+                  >
+                    <h4 class="font-semibold mb-2">Detail Paket:</h4>
+                    <p class="text-sm mb-2">
+                      <strong>Kode:</strong> {{ selectedPaket.kode }}
+                    </p>
+                    <p class="text-sm mb-2">
+                      <strong>Nama:</strong> {{ selectedPaket.nama }}
+                    </p>
+                    <p class="text-sm mb-2"><strong>Isi Paket:</strong></p>
+                    <ul class="list-disc list-inside text-sm ml-4">
+                      <li v-for="(item, idx) in selectedPaket.isi" :key="idx">
+                        {{ item }}
+                      </li>
+                    </ul>
+                    <p class="text-sm mt-2">
+                      <strong>Harga:</strong>
+                      <span class="text-green-600 font-bold"
+                        >{{ formatRupiah(selectedPaket.harga) }}</span
+                      >
+                    </p>
+                  </div>
+
+                  <div>
+                    <label class="block text-sm font-medium mb-1"
+                      >Tanggal Kirim *</label
+                    >
+                    <input
+                      v-model="newDO.tanggalKirim"
+                      type="date"
+                      required
+                      class="w-full border border-gray-300 rounded px-3 py-2"
+                    />
+                  </div>
+                  <div>
+                    <label class="block text-sm font-medium mb-1"
+                      >Total Harga</label
+                    >
+                    <input
+                      :value="formatRupiah(newDO.totalHarga)"
+                      readonly
+                      class="w-full border border-gray-300 rounded px-3 py-2 bg-gray-100 font-bold text-green-600"
+                    />
+                  </div>
+                </div>
+                <div class="flex justify-end space-x-2 mt-6">
+                  <button
+                    type="button"
+                    @click="cancelAddDO"
+                    class="bg-gray-400 hover:bg-gray-500 text-white px-4 py-2 rounded"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    class="bg-blue-500 hover:bg-blue-600 text-white px-4 py-2 rounded"
+                  >
+                    Simpan
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- DO List -->
+          <div class="space-y-4">
+            <div
+              v-for="(do_, doNumber) in filteredDeliveryOrders"
+              :key="doNumber"
+              class="border-2 rounded-lg p-5 card-hover bg-gradient-to-r from-white to-gray-50 shadow-sm"
+            >
+              <div class="flex justify-between items-start mb-3">
+                <div>
+                  <h3 class="text-lg font-bold text-blue-600">
+                    {{ doNumber }}
+                  </h3>
+                  <p class="text-sm text-gray-600">{{ do_.tanggalKirim }}</p>
+                </div>
+                <span
+                  :class="getStatusClass(do_.status)"
+                  class="px-3 py-1 rounded-full text-xs font-semibold"
+                >
+                  {{ do_.status }}
+                </span>
+              </div>
+              <div class="grid md:grid-cols-2 gap-4 text-sm">
+                <div>
+                  <p><strong>NIM:</strong> {{ do_.nim }}</p>
+                  <p><strong>Nama:</strong> {{ do_.nama }}</p>
+                  <p><strong>Ekspedisi:</strong> {{ do_.ekspedisi }}</p>
+                </div>
+                <div>
+                  <p><strong>Paket:</strong> {{ do_.paket }}</p>
+                  <p>
+                    <strong>Total Harga:</strong>
+                    <span class="text-green-600 font-bold"
+                      >{{ formatRupiah(do_.total) }}</span
+                    >
+                  </p>
+                </div>
+              </div>
+
+              <!-- Timeline -->
+              <div class="mt-4 pt-4 border-t border-gray-200">
+                <h4 class="font-semibold mb-2 text-sm">Riwayat Pengiriman:</h4>
+                <div class="space-y-2">
+                  <div
+                    v-for="(track, idx) in do_.perjalanan"
+                    :key="idx"
+                    class="flex items-start space-x-3"
+                  >
+                    <div class="mt-1">
+                      <div
+                        class="w-3 h-3 rounded-full"
+                        :class="idx === 0 ? 'bg-green-500' : 'bg-gray-400'"
+                      ></div>
+                    </div>
+                    <div class="flex-1">
+                      <p class="text-sm font-medium">{{ track.keterangan }}</p>
+                      <p class="text-xs text-gray-500">{{ track.waktu }}</p>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div
+              v-if="Object.keys(tracking).length === 0"
+              class="text-center py-12 text-gray-500"
+            >
+              Belum ada delivery order. Silakan tambah delivery order baru.
+            </div>
+          </div>
+        </div>
+      </div>
+      <!-- FOOTER -->
+      <footer class="bg-white/70 backdrop-blur py-6">
+        <div
+          class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-sm text-slate-500 text-center"
+        >
+          © Universitas Terbuka 2025 Aplikasi Demo Bahan Ajar • Dibangun
+          menggunakan Vue.js by Lukman Hakim
+        </div>
+      </footer>
+    </div>
+
+    <script src="js/tracking-app.js"></script>
+  </body>
+</html>

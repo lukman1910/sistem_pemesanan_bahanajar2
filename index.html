@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistem Pemesanan Bahan Ajar - Universitas Terbuka</title>
+    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.js"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="css/style.css" />
+  </head>
+  <body class="bg-gray-100">
+    <div id="app">
+      <!-- Navigation -->
+      <nav class="bg-blue-600 text-white shadow-lg">
+        <div class="container mx-auto px-4 py-3">
+          <div class="flex justify-between items-center">
+            <img
+              src="images/Logo-Universitas-Terbuka.png"
+              alt="Logo UT"
+              class="h-10 w-10 object-contain rounded-full bg-white p-1 shadow-md"
+            />
+            <div>
+              <a href="index.html" class="text-lg font-semibold leading-none"
+                >UT • Bahan Ajar</a
+              >
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Home Page Content -->
+      <div class="container mx-auto px-4 py-8">
+        <div class="bg-white rounded-lg shadow-lg p-8 slide-up">
+          <h2 class="text-3xl font-bold text-gray-800 mb-4">
+            Selamat Datang di Sistem Pemesanan Bahan Ajar
+          </h2>
+          <p class="text-gray-600 mb-6">Universitas Terbuka</p>
+
+          <div class="grid md:grid-cols-2 gap-6">
+            <!-- Card Stok Bahan Ajar -->
+            <a
+              href="stok.html"
+              class="border-2 border-blue-200 rounded-lg p-8 card-hover cursor-pointer bg-gradient-to-br from-blue-50 to-white text-decoration-none"
+            >
+              <img
+                src="images/book.png"
+                class="w-14 h-14 mb-4 object-contain"
+                alt="icon box"
+              />
+              <h3 class="text-xl font-bold text-blue-600 mb-2">
+                Stok Bahan Ajar
+              </h3>
+              <p class="text-gray-600">
+                Kelola dan monitor stok bahan ajar di seluruh UT-Daerah
+              </p>
+              <div class="mt-4 text-blue-500 font-semibold">Lihat Stok →</div>
+            </a>
+
+            <!-- Card Tracking DO -->
+            <a
+              href="tracking.html"
+              class="border-2 border-green-200 rounded-lg p-8 card-hover cursor-pointer bg-gradient-to-br from-green-50 to-white text-decoration-none"
+            >
+              <img
+                src="images/tracking.png"
+                class="w-14 h-14 mb-4 object-contain"
+                alt="icon box"
+              />
+              <h3 class="text-xl font-bold text-green-600 mb-2">
+                Tracking Delivery Order
+              </h3>
+              <p class="text-gray-600">
+                Lacak status pengiriman bahan ajar kepada mahasiswa
+              </p>
+              <div class="mt-4 text-green-500 font-semibold">
+                Lacak Pengiriman →
+              </div>
+            </a>
+          </div>
+
+          <!-- Stats Dashboard -->
+          <div class="mt-8 grid md:grid-cols-3 gap-4">
+            <div class="bg-blue-50 border border-blue-200 rounded-lg p-4">
+              <div class="text-sm text-blue-600 font-semibold">
+                Total Bahan Ajar
+              </div>
+              <div class="text-3xl font-bold text-blue-700 mt-2">
+                {{ totalBahanAjar }}
+              </div>
+            </div>
+            <div class="bg-orange-50 border border-orange-200 rounded-lg p-4">
+              <div class="text-sm text-orange-600 font-semibold">
+                Stok Menipis
+              </div>
+              <div class="text-3xl font-bold text-orange-700 mt-2">
+                {{ stokMenipis }}
+              </div>
+            </div>
+            <div class="bg-green-50 border border-green-200 rounded-lg p-4">
+              <div class="text-sm text-green-600 font-semibold">
+                Total Delivery Order
+              </div>
+              <div class="text-3xl font-bold text-green-700 mt-2">
+                {{ totalDeliveryOrder }}
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- FOOTER -->
+      <footer class="bg-white/70 backdrop-blur py-6">
+        <div
+          class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-sm text-slate-500 text-center"
+        >
+          © Universitas Terbuka 2025 Aplikasi Demo Bahan Ajar • Dibangun
+          menggunakan Vue.js by Lukman Hakim
+        </div>
+      </footer>
+    </div>
+
+    <script src="js/index-app.js"></script>
+  </body>
+</html>
